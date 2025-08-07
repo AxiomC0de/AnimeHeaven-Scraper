@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeHeaven Scraper - Test Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .search-box {
+            display: flex;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-input {
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            outline: none;
+            width: 300px;
+            background: transparent;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        .search-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(45deg, #5a67d8, #6b46c1);
+        }
+
+        .clear-search {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .clear-search:hover {
+            background: linear-gradient(45deg, #ff5252, #e53935);
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .summary {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .anime-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .anime-card.clickable {
+            cursor: pointer;
+        }
+
+        .anime-card.clickable:hover {
+            border-color: #667eea;
+        }
+
+        .anime-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .anime-details {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .anime-details span {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        .status-airing { background: #e8f5e8 !important; color: #2d5a2d; }
+        .status-finished { background: #fff3cd !important; color: #856404; }
+        .category-new { background: #d1ecf1 !important; color: #0c5460; }
+        .category-popular { background: #f8d7da !important; color: #721c24; }
+        .category-seasonal { background: #e2e3f1 !important; color: #383d41; }
+
+        .video-player {
+            background: #000;
+            border-radius: 10px;
+            margin: 20px 0;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-player video {
+            width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+        }
+
+        .video-controls {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .video-controls button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .video-controls button:hover {
+            background: #555;
+        }
+
+        .video-controls button.active {
+            background: #667eea;
+        }
+
+        .episode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .episode-btn {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .episode-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .episode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .watch-button {
+            background: linear-gradient(45deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border: none !important;
+            padding: 8px 16px !important;
+            border-radius: 20px !important;
+            font-size: 12px !important;
+            cursor: pointer !important;
+            margin-top: 10px !important;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .anime-detail-header {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .anime-poster {
+            flex-shrink: 0;
+        }
+
+        .anime-poster img {
+            width: 200px;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .anime-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .anime-title-large {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .anime-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .anime-meta-item {
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .anime-description {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            border-left: 4px solid #667eea;
+        }
+
+        .episode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .episode-card {
+            background: linear-gradient(135deg, #f5f7ff 0%, #e8ecff 100%);
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .episode-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .episode-card.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .episode-number {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .episode-title {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .episode-card.active .episode-title {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-episode {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .loading-episode h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .loading-episode p {
+            color: #666;
+            margin: 0;
+        }
+
+        .no-episodes {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .no-episodes h3, .no-episodes h4 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .no-episodes p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .watch-section {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loading-episode {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .no-episodes {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .anime-detail-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .anime-poster img {
+                width: 150px;
+                height: 210px;
+            }
+            
+            .episode-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .anime-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎌 AnimeHeaven Scraper</h1>
+        
+        <!-- Search Section -->
+        <div class="search-container">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInput" 
+                    placeholder="🔍 Search for anime (e.g., 'Naruto', 'Attack on Titan', 'One Piece')..."
+                    onkeypress="handleSearchKeypress(event)"
+                >
+                <button class="search-btn" onclick="performSearch()">
+                    🔍 Search
+                </button>
+            </div>
+            <button class="clear-search" onclick="clearSearch()">
+                ✖️ Clear
+            </button>
+        </div>
+        
+        <div class="controls">
+            <button onclick="scrapeEndpoint('/api/home', 'Homepage')">🏠 Home</button>
+            <button onclick="scrapeEndpoint('/api/new', 'New Episodes')">🆕 New</button>
+            <button onclick="scrapeEndpoint('/api/popular', 'Popular')">🔥 Popular</button>
+            <button onclick="scrapeEndpoint('/api/2025winter', '2025 Winter')">❄️ 2025 Winter</button>
+            <button onclick="scrapeEndpoint('/api/2024fall', '2024 Fall')">🍂 2024 Fall</button>
+            <button onclick="scrapeEndpoint('/api/2024summer', '2024 Summer')">☀️ 2024 Summer</button>
+            <button onclick="scrapeEndpoint('/api/2024spring', '2024 Spring')">🌸 2024 Spring</button>
+            <button onclick="scrapeEndpoint('/api/all', 'All Pages')" style="background: linear-gradient(45deg, #ff6b6b, #ee5a52);">🌟 Scrape All</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            Scraping anime data...
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeVideoModal()">&times;</span>
+            <div id="videoContent">
+                <!-- Video player will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let isLoading = false;
+        let currentAnimeData = null;
+
+        async function scrapeEndpoint(endpoint, title) {
+            if (isLoading) return;
+            
+            isLoading = true;
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+
+            try {
+                console.log(`Fetching ${API_BASE}${endpoint}`);
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+
+                displayResults(data, title);
+                
+            } catch (error) {
+                console.error('Scraping error:', error);
+                document.getElementById('results').innerHTML = `
+                    <div class="error">
+                        <h3>❌ Error scraping ${title}</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>Endpoint:</strong> ${endpoint}</p>
+                        <p>Make sure the server is running on http://localhost:8080</p>
+                    </div>
+                `;
+            } finally {
+                isLoading = false;
+                buttons.forEach(btn => btn.disabled = false);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        async function watchAnime(animeId, title) {
+            try {
+                document.getElementById('loading').style.display = 'block';
+                
+                console.log(`Fetching anime details for: ${animeId}`);
+                const response = await fetch(`${API_BASE}/api/anime/${animeId}?includeVideos=true`);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.message || data.error || 'Failed to load anime details');
+                }
+
+                showVideoModal(data);
+                
+            } catch (error) {
+                console.error('Error fetching anime details:', error);
+                
+                // Show detailed error information
+                const errorMessage = `
+                    <div class="error">
+                        <h3>❌ Error Loading Anime Details</h3>
+                        <p><strong>Anime:</strong> ${title}</p>
+                        <p><strong>ID:</strong> ${animeId}</p>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
+                        <br>
+                        <button onclick="retryWatchAnime('${animeId}', '${title}')" 
+                                style="margin-right: 10px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            🔄 Retry
+                        </button>
+                        <button onclick="checkServerStatus()" 
+                                style="padding: 8px 16px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            🔍 Check Server
+                        </button>
+                        <br><br>
+                        <details style="text-align: left;">
+                            <summary style="cursor: pointer; color: #667eea;">🔧 Technical Details</summary>
+                            <pre style="background: #f5f5f5; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 12px; overflow-x: auto;">${JSON.stringify({
+                                animeId: animeId,
+                                title: title,
+                                apiUrl: `${API_BASE}/api/anime/${animeId}`,
+                                timestamp: new Date().toISOString(),
+                                userAgent: navigator.userAgent
+                            }, null, 2)}</pre>
+                        </details>
+                    </div>
+                `;
+                
+                document.getElementById('results').innerHTML = errorMessage;
+                
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        async function retryWatchAnime(animeId, title) {
+            console.log(`Retrying anime fetch for: ${animeId}`);
+            await watchAnime(animeId, title);
+        }
+
+        async function checkServerStatus() {
+            try {
+                document.getElementById('loading').style.display = 'block';
+                
+                const response = await fetch(`${API_BASE}/api/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('results').innerHTML = `
+                        <div class="success">
+                            <h3>✅ Server Status: ${data.status}</h3>
+                            <p><strong>Uptime:</strong> ${Math.floor(data.uptime)} seconds</p>
+                            <p><strong>Available Endpoints:</strong> ${data.availableEndpoints.length}</p>
+                            <p><strong>Time:</strong> ${new Date(data.timestamp).toLocaleString()}</p>
+                            <p>The server is running normally. The issue might be with the specific anime page.</p>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(`Server returned ${response.status}`);
+                }
+                
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="error">
+                        <h3>❌ Server Connection Failed</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p>Make sure the server is running on http://localhost:8080</p>
+                        <p>Try running: <code>npm start</code> or <code>npm run dev</code></p>
+                    </div>
+                `;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function showVideoModal(animeData) {
+            currentAnimeData = animeData;
+            const modal = document.getElementById('videoModal');
+            const content = document.getElementById('videoContent');
+            
+            let html = `
+                <div class="anime-detail-header">
+                    <div class="anime-poster">
+                        ${animeData.poster ? 
+                            `<img src="${animeData.poster}" alt="${animeData.title}" onerror="this.style.display='none'">` : 
+                            `<div style="width: 200px; height: 280px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px;">🎬</div>`
+                        }
+                    </div>
+                    <div class="anime-info">
+                        <h2 class="anime-title-large">${animeData.title}</h2>
+                        <div class="anime-meta">
+                            <div class="anime-meta-item">📺 ${animeData.totalEpisodes} Episodes</div>
+                            <div class="anime-meta-item">🆔 ${animeData.animeId}</div>
+                            <div class="anime-meta-item">📅 ${new Date(animeData.scrapedAt).toLocaleDateString()}</div>
+                        </div>
+                        ${animeData.description ? `
+                            <div class="anime-description">
+                                <h4>📖 Synopsis</h4>
+                                <p>${animeData.description}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            if (animeData.episodes && animeData.episodes.length > 0) {
+                html += `
+                    <div class="watch-section">
+                        <h3 class="section-title">📋 Episodes</h3>
+                        <div class="episode-grid">
+                `;
+                
+                animeData.episodes.forEach(episode => {
+                    html += `
+                        <div class="episode-card" onclick="loadEpisodeInDetail('${episode.url}', ${episode.episode}, '${animeData.title}')">
+                            <div class="episode-number">EP ${episode.episode}</div>
+                            <div class="episode-title">${episode.title.replace(/Episode\s*\d+\s*/i, '').trim() || `Episode ${episode.episode}`}</div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                    
+                    <div class="watch-section" id="videoPlayerSection" style="display: none;">
+                        <h3 class="section-title">🎬 Now Watching</h3>
+                        <div id="episodeVideoContainer">
+                            <div class="loading-episode">
+                                <p>Select an episode above to start watching</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="watch-section">
+                        <div class="no-episodes">
+                            <h3>😔 No Episodes Available</h3>
+                            <p>Episodes for this anime are not currently available or couldn't be found.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            content.innerHTML = html;
+            modal.style.display = 'block';
+        }
+
+        async function loadEpisodeInDetail(episodeUrl, episodeNumber, animeTitle) {
+            try {
+                // Update episode selection
+                document.querySelectorAll('.episode-card').forEach(card => card.classList.remove('active'));
+                event.target.closest('.episode-card').classList.add('active');
+                
+                // Show and update video section
+                const videoSection = document.getElementById('videoPlayerSection');
+                const videoContainer = document.getElementById('episodeVideoContainer');
+                
+                videoSection.style.display = 'block';
+                videoContainer.innerHTML = `
+                    <div class="loading-episode">
+                        <div class="spinner"></div>
+                        <h4>Loading Episode ${episodeNumber}</h4>
+                        <p>Extracting video sources using hash decoding...</p>
+                    </div>
+                `;
+
+                // Scroll to video section
+                videoSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Try hash-based approach first if we have the anime data
+                let response, data;
+                if (currentAnimeData && currentAnimeData.animeId) {
+                    console.log(`Loading episode ${episodeNumber} using hash method for anime ${currentAnimeData.animeId}`);
+                    response = await fetch(`${API_BASE}/api/video?animeId=${currentAnimeData.animeId}&episode=${episodeNumber}`);
+                    data = await response.json();
+                } else {
+                    // Fallback to URL method
+                    console.log(`Loading episode ${episodeNumber} using URL method: ${episodeUrl}`);
+                    response = await fetch(`${API_BASE}/api/video?url=${encodeURIComponent(episodeUrl)}`);
+                    data = await response.json();
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+
+                if (data.videos && data.videos.length > 0) {
+                    videoContainer.innerHTML = createDetailedVideoPlayer({
+                        episode: episodeNumber,
+                        title: animeTitle,
+                        videos: data.videos,
+                        hash: data.hash,
+                        method: data.method
+                    });
+                } else {
+                    videoContainer.innerHTML = `
+                        <div class="no-episodes">
+                            <h4>❌ No Video Sources Found</h4>
+                            <p>Episode ${episodeNumber} doesn't have any available video sources.</p>
+                            <p><strong>Method used:</strong> ${data.method || 'unknown'}</p>
+                            ${data.hash ? `<p><strong>Hash:</strong> ${data.hash}</p>` : ''}
+                            <p>This might be due to:</p>
+                            <ul style="text-align: left; display: inline-block;">
+                                <li>Episode not yet released</li>
+                                <li>Video temporarily unavailable</li>
+                                <li>Hash decoding failed</li>
+                            </ul>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Error loading episode:', error);
+                const videoContainer = document.getElementById('episodeVideoContainer');
+                if (videoContainer) {
+                    videoContainer.innerHTML = `
+                        <div class="no-episodes">
+                            <h4>❌ Error Loading Episode ${episodeNumber}</h4>
+                            <p>${error.message}</p>
+                            <button onclick="loadEpisodeInDetail('${episodeUrl}', ${episodeNumber}, '${animeTitle}')" 
+                                    style="margin-top: 10px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                                🔄 Retry
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function createDetailedVideoPlayer(episodeData) {
+            if (!episodeData.videos || episodeData.videos.length === 0) {
+                return `
+                    <div class="no-episodes">
+                        <h4>❌ No videos available for Episode ${episodeData.episode}</h4>
+                    </div>
+                `;
+            }
+
+            const directVideos = episodeData.videos.filter(v => v.type === 'mp4' || v.type === 'video');
+            const embedVideos = episodeData.videos.filter(v => v.type === 'embed');
+
+            let html = `
+                <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <h4 style="margin-bottom: 15px; color: #333;">
+                        🎬 ${episodeData.title} - Episode ${episodeData.episode}
+                    </h4>
+            `;
+
+            // Show extraction method info
+            if (episodeData.method || episodeData.hash) {
+                html += `
+                    <div style="background: #e8f4fd; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #2196F3;">
+                        <small style="color: #1976D2;">
+                            ${episodeData.method ? `🔧 Extraction Method: ${episodeData.method}` : ''}
+                            ${episodeData.hash ? `<br>🔑 Episode Hash: ${episodeData.hash}` : ''}
+                        </small>
+                    </div>
+                `;
+            }
+            
+            if (directVideos.length > 0) {
+                const primaryVideo = directVideos[0];
+                const proxiedUrl = `${API_BASE}/api/proxy-video?url=${encodeURIComponent(primaryVideo.url)}`;
+                html += `
+                    <div style="position: relative; background: #000; border-radius: 8px; overflow: hidden;">
+                        <video id="mainVideoPlayer" controls preload="metadata" 
+                               style="width: 100%; max-height: 500px; display: block;"
+                               crossorigin="anonymous">
+                            <source src="${proxiedUrl}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                `;
+                
+                // Video sources section removed
+            }
+
+            if (embedVideos.length > 0) {
+                html += `
+                    <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px;">
+                        <h5 style="margin-bottom: 10px; color: #333;">🌐 External Players Available</h5>
+                        <p style="color: #666; font-size: 14px;">
+                            ${embedVideos.length} external player${embedVideos.length > 1 ? 's' : ''} detected. 
+                            These can be accessed via external anime websites if the main player doesn't work.
+                        </p>
+                    </div>
+                `;
+            }
+
+            html += `
+                    <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <h5 style="margin-bottom: 8px; color: #333;">💡 Viewing Tips:</h5>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #666; line-height: 1.5;">
+                            <li>Try different video sources if one doesn't work</li>
+                            <li>Use fullscreen mode for better viewing experience</li>
+                            <li>Check your internet connection if video doesn't load</li>
+                            ${episodeData.method === 'hash_decode' ? '<li>This episode uses advanced hash-based decoding for better reliability</li>' : ''}
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function switchVideoSource(videoUrl, buttonElement) {
+            const video = document.getElementById('mainVideoPlayer');
+            if (video) {
+                // Try proxied URL first, then alternative methods
+                const proxiedUrl = videoUrl.includes('/api/proxy-video') ? 
+                    videoUrl : 
+                    `${API_BASE}/api/proxy-video?url=${encodeURIComponent(videoUrl)}`;
+                
+                video.src = proxiedUrl;
+                video.load();
+                
+                // Enhanced error handling with multiple fallback attempts
+                video.onerror = async function() {
+                    console.error('Video failed to load:', proxiedUrl);
+                    
+                    const container = video.parentElement;
+                    
+                    // Try alternative streaming endpoint
+                    if (!videoUrl.includes('/api/stream-video')) {
+                        try {
+                            console.log('Trying alternative streaming method...');
+                            const response = await fetch(`${API_BASE}/api/stream-video?url=${encodeURIComponent(videoUrl)}`);
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                console.log('Alternative method suggests direct playback');
+                                video.src = videoUrl; // Try direct URL
+                                video.load();
+                                return;
+                            }
+                        } catch (e) {
+                            console.error('Alternative streaming failed:', e);
+                        }
+                    }
+                    
+                    // If all methods fail, show enhanced error with video info
+                    container.innerHTML = `
+                        <div style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h4>🚫 Video Playback Blocked</h4>
+                            <p>AnimeHeaven's video servers are blocking external access.</p>
+                            <p><strong>This is a CORS (Cross-Origin) protection.</strong></p>
+                            
+                            <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 5px; margin: 15px 0; text-align: left;">
+                                <h5>🔧 Technical Details:</h5>
+                                <p><strong>Issue:</strong> Video servers reject requests from localhost</p>
+                                <p><strong>Video URL:</strong> <code style="background: rgba(0,0,0,0.3); padding: 2px 4px; border-radius: 3px; font-size: 12px; word-break: break-all;">${videoUrl}</code></p>
+                            </div>
+                            
+                            <div style="margin-top: 15px;">
+                                <button onclick="window.open('${videoUrl}', '_blank')" 
+                                        style="margin: 5px; padding: 8px 16px; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; cursor: pointer;">
+                                    🔗 Open in New Tab
+                                </button>
+                                <button onclick="navigator.clipboard.writeText('${videoUrl}')" 
+                                        style="margin: 5px; padding: 8px 16px; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; cursor: pointer;">
+                                    📋 Copy URL
+                                </button>
+                                <button onclick="location.reload()" 
+                                        style="margin: 5px; padding: 8px 16px; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; cursor: pointer;">
+                                    🔄 Refresh
+                                </button>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px; margin-top: 15px; font-size: 14px;">
+                                <p><strong>💡 Workaround:</strong> The video URL is working - you can copy it and paste into VLC or another video player, or open it in a new browser tab.</p>
+                            </div>
+                        </div>
+                    `;
+                };
+                
+                // Add loading state
+                video.onloadstart = function() {
+                    console.log('Video loading started:', proxiedUrl);
+                };
+                
+                video.oncanplay = function() {
+                    console.log('Video can start playing:', proxiedUrl);
+                };
+                
+                console.log('Switched to video source:', proxiedUrl);
+            }
+        }
+
+        async function loadEpisode(episodeUrl, episodeNumber) {
+            try {
+                // Update episode selector
+                document.querySelectorAll('.episode-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                // Show loading
+                const videoContainer = document.querySelector('.video-player') || 
+                    document.querySelector('#videoContent .video-player') ||
+                    document.createElement('div');
+                
+                videoContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div class="spinner"></div>
+                        <p>Loading Episode ${episodeNumber}...</p>
+                    </div>
+                `;
+
+                console.log(`Loading episode: ${episodeUrl}`);
+                const response = await fetch(`${API_BASE}/api/video?url=${encodeURIComponent(episodeUrl)}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP ${response.status}`);
+                }
+
+                if (data.videos && data.videos.length > 0) {
+                    const episodeData = { episode: episodeNumber, videos: data.videos };
+                    videoContainer.outerHTML = createVideoPlayer(episodeData);
+                } else {
+                    videoContainer.innerHTML = `
+                        <div class="error">
+                            <h4>❌ No videos found for Episode ${episodeNumber}</h4>
+                            <p>This episode might not be available or use a different video format</p>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Error loading episode:', error);
+                const videoContainer = document.querySelector('.video-player');
+                if (videoContainer) {
+                    videoContainer.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Error loading Episode ${episodeNumber}</h4>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function createVideoPlayer(episodeData) {
+            if (!episodeData.videos || episodeData.videos.length === 0) {
+                return `
+                    <div class="video-player">
+                        <div class="error">
+                            <h4>❌ No videos available for Episode ${episodeData.episode}</h4>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const directVideos = episodeData.videos.filter(v => v.type === 'mp4' || v.type === 'video');
+            const embedVideos = episodeData.videos.filter(v => v.type === 'embed');
+
+            let html = `<div class="video-player">`;
+            
+            if (directVideos.length > 0) {
+                const primaryVideo = directVideos[0];
+                html += `
+                    <h4>🎬 Episode ${episodeData.episode}</h4>
+                    <video controls preload="metadata" style="width: 100%; max-height: 400px;">
+                        <source src="${primaryVideo.url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <div class="video-controls">
+                        <h5>Available Sources:</h5>
+                `;
+                
+                directVideos.forEach((video, index) => {
+                    const isActive = index === 0 ? 'active' : '';
+                    html += `
+                        <button class="${isActive}" onclick="switchVideo('${video.url}')">
+                            ${video.quality} (${video.source})
+                        </button>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+
+            if (embedVideos.length > 0) {
+                html += `
+                    <div style="margin-top: 20px;">
+                        <h5>🌐 Embedded Players:</h5>
+                        <div class="video-controls">
+                `;
+                
+                embedVideos.forEach(video => {
+                    html += `
+                        <button onclick="loadEmbed('${video.url}')">
+                            Open ${video.source} Player
+                        </button>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                        <div id="embedContainer" style="margin-top: 15px;"></div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        function switchVideo(videoUrl) {
+            const video = document.querySelector('.video-player video');
+            if (video) {
+                video.src = videoUrl;
+                video.load();
+                
+                // Update active button
+                document.querySelectorAll('.video-controls button').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+        }
+
+        function loadEmbed(embedUrl) {
+            const container = document.getElementById('embedContainer');
+            container.innerHTML = `
+                <iframe src="${embedUrl}" 
+                        width="100%" 
+                        height="400" 
+                        frameborder="0" 
+                        allowfullscreen>
+                </iframe>
+            `;
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            
+            // Stop any playing videos
+            const videos = document.querySelectorAll('#videoModal video');
+            videos.forEach(video => {
+                video.pause();
+                video.src = '';
+            });
+            
+            // Clear embed iframes
+            const iframes = document.querySelectorAll('#videoModal iframe');
+            iframes.forEach(iframe => iframe.src = '');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('videoModal');
+            if (event.target === modal) {
+                closeVideoModal();
+            }
+        }
+
+        function displayResults(data, title) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (!data.success) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Failed to scrape ${title}</h3>
+                        <p><strong>Error:</strong> ${data.error || 'Unknown error'}</p>
+                        <p><strong>Message:</strong> ${data.message || 'No additional details'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="success">
+                    <h3>✅ Successfully scraped ${title}</h3>
+                </div>
+                
+                <div class="summary">
+                    <h3>📊 Summary</h3>
+                    <p><strong>Page:</strong> ${data.pageTitle || title}</p>
+                    <p><strong>Scraped at:</strong> ${new Date(data.scrapedAt).toLocaleString()}</p>
+                    <p><strong>Total anime found:</strong> ${data.totalAnime || 0}</p>
+            `;
+
+            // Add additional info for "all pages" scrape
+            if (data.totalPages) {
+                html += `
+                    <p><strong>Pages scraped:</strong> ${data.successfulPages}/${data.totalPages}</p>
+                    <p><strong>Total unique anime:</strong> ${data.totalUniqueAnime || 0}</p>
+                    <p><strong>Total entries:</strong> ${data.totalAnimeEntries || 0}</p>
+                `;
+            }
+
+            html += `</div>`;
+
+            // Display featured anime if available
+            if (data.featuredAnime && data.featuredAnime.length > 0) {
+                html += `
+                    <div class="summary">
+                        <h3>🌟 Featured Anime (${data.featuredAnime.length})</h3>
+                        <div class="anime-grid">
+                `;
+                
+                data.featuredAnime.forEach(anime => {
+                    html += `
+                        <div class="anime-card">
+                            <div class="anime-title">${anime.title}</div>
+                            <div class="anime-details">
+                                <span class="category-featured">Featured</span>
+                                ${anime.imageUrl ? `<br><small>Has image</small>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div></div>`;
+            }
+
+            // Display anime list with watch buttons
+            if (data.animeList && data.animeList.length > 0) {
+                html += `
+                    <div class="summary">
+                        <h3>📺 Anime List (${data.animeList.length}) - Click to Watch!</h3>
+                    </div>
+                    <div class="anime-grid">
+                `;
+
+                data.animeList.forEach(anime => {
+                    const hasEpisodes = anime.episodeLinks && anime.episodeLinks.length > 0;
+                    const cardClass = anime.animeId ? 'anime-card clickable' : 'anime-card';
+                    
+                    html += `
+                        <div class="${cardClass}" ${anime.animeId ? `onclick="watchAnime('${anime.animeId}', '${anime.title}')"` : ''}>
+                            <div class="anime-title">${anime.title}</div>
+                            <div class="anime-details">
+                                ${anime.latestEpisode ? `<span>Latest: Episode ${anime.latestEpisode}</span>` : ''}
+                                ${anime.totalEpisodes ? `<span>Total: ${anime.totalEpisodes}</span>` : ''}
+                                ${anime.status ? `<span class="status-${anime.status.toLowerCase()}">${anime.status}</span>` : ''}
+                                ${anime.category ? `<span class="category-${anime.category}">${anime.category}</span>` : ''}
+                                ${anime.timeAgo ? `<span>${anime.timeAgo}</span>` : ''}
+                                ${hasEpisodes ? `<span>📺 ${anime.episodeLinks.length} episodes</span>` : ''}
+                                ${anime.animeId ? `<br><small>ID: ${anime.animeId}</small>` : ''}
+                                ${anime.animeId ? `<br><button class="watch-button" onclick="event.stopPropagation(); watchAnime('${anime.animeId}', '${anime.title}')">🎬 Watch</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            // Show results from multiple pages if available
+            if (data.results && data.results.length > 1) {
+                html += `
+                    <div class="summary">
+                        <h3>📄 Page Results</h3>
+                `;
+                
+                data.results.forEach(result => {
+                    const statusIcon = result.success ? '✅' : '❌';
+                    const statusClass = result.success ? 'success' : 'error';
+                    
+                    html += `
+                        <div class="${statusClass}" style="margin: 10px 0; padding: 10px;">
+                            <strong>${statusIcon} ${result.pageType}</strong> - 
+                            ${result.success ? `${result.totalAnime} anime found` : `Error: ${result.error}`}
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Check if server is running on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/api/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('results').innerHTML = `
+                        <div class="success">
+                            <h3>🚀 Server is running!</h3>
+                            <p><strong>Status:</strong> ${data.status}</p>
+                            <p><strong>Uptime:</strong> ${Math.floor(data.uptime)} seconds</p>
+                            <p>Select a page above to start scraping AnimeHeaven!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="error">
+                        <h3>⚠️ Server not running</h3>
+                        <p>Please start the server first:</p>
+                        <pre>npm start</pre>
+                        <p>Or with nodemon for development:</p>
+                        <pre>npm run dev</pre>
+                    </div>
+                `;
+            }
+        });
+
+        // Search functionality
+        let allAnimeData = []; // Store all loaded anime for searching
+
+        async function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            
+            if (!searchTerm) {
+                alert('Please enter a search term');
+                return;
+            }
+
+            if (isLoading) return;
+            
+            isLoading = true;
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+
+            try {
+                // First, load all anime data if we haven't already
+                if (allAnimeData.length === 0) {
+                    console.log('Loading all anime data for search...');
+                    const response = await fetch(`${API_BASE}/api/all`);
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || `HTTP ${response.status}`);
+                    }
+
+                    allAnimeData = data.animeList || [];
+                }
+
+                // Filter anime based on search term
+                const searchResults = allAnimeData.filter(anime => 
+                    anime.title.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+
+                // Display search results
+                displaySearchResults(searchResults, searchTerm);
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                document.getElementById('results').innerHTML = `
+                    <div class="error">
+                        <h3>❌ Search Error</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p>Make sure the server is running and try again.</p>
+                    </div>
+                `;
+            } finally {
+                isLoading = false;
+                buttons.forEach(btn => btn.disabled = false);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displaySearchResults(results, searchTerm) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (results.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <h3>🔍 No Results Found</h3>
+                        <p>No anime found matching "<strong>${searchTerm}</strong>"</p>
+                        <p>Try searching with different keywords or check the spelling.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="summary">
+                    <h3>🔍 Search Results for "${searchTerm}" (${results.length} found)</h3>
+                    <p><strong>Search performed at:</strong> ${new Date().toLocaleString()}</p>
+                    <p><strong>Searched through:</strong> ${allAnimeData.length} total anime</p>
+                </div>
+                <div class="anime-grid">
+            `;
+
+            results.forEach(anime => {
+                const hasEpisodes = anime.episodeLinks && anime.episodeLinks.length > 0;
+                const cardClass = anime.animeId ? 'anime-card clickable' : 'anime-card';
+                
+                html += `
+                    <div class="${cardClass}" ${anime.animeId ? `onclick="watchAnime('${anime.animeId}', '${anime.title.replace(/'/g, "\\\'")}')"` : ''}>
+                        <div class="anime-title">${highlightSearchTerm(anime.title, searchTerm)}</div>
+                        <div class="anime-details">
+                            ${anime.category ? `<span class="category">${anime.category}</span>` : ''}
+                            ${anime.episodeLinks && anime.episodeLinks.length > 0 ? 
+                                `<br><small>📺 ${anime.episodeLinks.length} episodes</small>` : 
+                                '<br><small>ℹ️ Episode info not available</small>'
+                            }
+                            ${anime.animeId ? '<br><span class="watch-hint">👆 Click to watch!</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            resultsDiv.innerHTML = html;
+        }
+
+        function highlightSearchTerm(text, searchTerm) {
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<mark style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; padding: 2px 4px; border-radius: 3px;">$1</mark>');
+        }
+
+        function handleSearchKeypress(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('results').innerHTML = `
+                <div class="success">
+                    <h3>🔍 Search Cleared</h3>
+                    <p>Use the search box above to find anime, or browse using the category buttons.</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
